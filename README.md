@@ -91,3 +91,18 @@ The exact prompts can change with WhatsApp releases. Always follow the current o
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+
+## Maintainer and AI-agent documentation
+
+Before changing the project, read [AGENTS.md](AGENTS.md). It defines the product mission, mandatory safety/privacy constraints, engineering rules, and definition of done.
+
+Additional project documentation:
+
+- [Architecture](docs/ARCHITECTURE.md) — runtime components, data flow, packaging, and current limitations.
+- [Technical constraints](docs/TECHNICAL_CONSTRAINTS.md) — WhatsApp/iOS boundaries, allowed ADB operations, privacy, and Windows requirements.
+- [Architecture decisions](docs/DECISIONS.md) — accepted decisions and their rationale.
+- [Roadmap](docs/ROADMAP.md) — prioritized future work and explicit out-of-scope items.
+- [Testing and release checklist](docs/TESTING.md) — local checks, manual test matrix, CI expectations, and release gate.
+
+These documents are the project handoff for future human and AI contributors. Update them when implementation behavior or project decisions change.
