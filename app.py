@@ -207,8 +207,17 @@ class TransferCompanion(tk.Tk):
         intro = ttk.Frame(self.guide_tab)
         intro.pack(fill="x", pady=(0, 10))
         ttk.Label(intro, text="Follow each step in order. Tick a step only after you have completed it.", style="Sub.TLabel").pack(anchor="w")
-        checklist = ttk.Frame(self.guide_tab, style="Card.TFrame", padding=14)
-        checklist.pack(fill="both", expand=True)
+        scroll_host = ttk.Frame(self.guide_tab)
+        scroll_host.pack(fill="both", expand=True)
+        canvas = tk.Canvas(scroll_host, background="#f4f6fa", highlightthickness=0)
+        scrollbar = ttk.Scrollbar(scroll_host, orient="vertical", command=canvas.yview)
+        canvas.configure(yscrollcommand=scrollbar.set)
+        canvas.pack(side="left", fill="both", expand=True)
+        scrollbar.pack(side="right", fill="y")
+        checklist = ttk.Frame(canvas, style="Card.TFrame", padding=14)
+        canvas_window = canvas.create_window((0, 0), window=checklist, anchor="nw")
+        checklist.bind("<Configure>", lambda _event: canvas.configure(scrollregion=canvas.bbox("all")))
+        canvas.bind("<Configure>", lambda event: canvas.itemconfigure(canvas_window, width=event.width))
         steps = [
             ("1. Protect the source", "Confirm the Android WhatsApp account opens and contains the conversations and media you need. Do not uninstall WhatsApp, clear its data, or reset Android."),
             ("2. Understand the replacement", "The iPhone's current WhatsApp history will be replaced. Histories cannot be merged. Save anything important from the iPhone WhatsApp account before proceeding."),
