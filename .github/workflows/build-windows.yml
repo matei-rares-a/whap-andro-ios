@@ -33,7 +33,7 @@ jobs:
         run: python -m py_compile app.py
 
       - name: Build standalone executable
-        run: pyinstaller --noconfirm --clean --onefile --windowed --name WhatsAppTransferCompanion app.py
+        run: pyinstaller --noconfirm --clean --onefile --windowed --add-data "scripts;scripts" --name WhatsAppTransferCompanion app.py
 
       - name: Upload Windows executable
         uses: actions/upload-artifact@v4
