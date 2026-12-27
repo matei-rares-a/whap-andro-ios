@@ -55,7 +55,7 @@ The GitHub Actions workflow builds a standalone Windows executable on every push
 
 ```powershell
 python -m pip install -r requirements-dev.txt
-pyinstaller --noconfirm --clean --onefile --windowed --name WhatsAppTransferCompanion app.py
+pyinstaller --noconfirm --clean --onefile --windowed --add-data "scripts;scripts" --name WhatsAppTransferCompanion app.py
 ```
 
 The executable is created in `dist\WhatsAppTransferCompanion.exe`.
