@@ -288,7 +288,7 @@ class TransferCompanion(tk.Tk):
             messagebox.showerror("Device check failed", str(exc))
 
     def install_adb(self):
-        script = Path(__file__).resolve().parent / "scripts" / "install-platform-tools.ps1"
+        resource_root = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))\n        script = resource_root / "scripts" / "install-platform-tools.ps1"
         if not script.exists():
             messagebox.showinfo("Install ADB", f"Download official Android Platform Tools from:\n{PLATFORM_TOOLS}")
             self.open_url(PLATFORM_TOOLS)
