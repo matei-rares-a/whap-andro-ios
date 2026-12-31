@@ -5,6 +5,9 @@ on:
     branches: [main]
     paths:
       - "app.py"
+      - "converter/**"
+      - "scripts/**"
+      - "tests/**"
       - "requirements*.txt"
       - ".github/workflows/build-windows.yml"
   workflow_dispatch:
@@ -30,7 +33,10 @@ jobs:
           python -m pip install -r requirements-dev.txt
 
       - name: Compile-check Python source
-        run: python -m py_compile app.py
+        run: python -m compileall -q app.py converter scripts
+
+      - name: Run tests
+        run: python -m pytest -q
 
       - name: Build standalone executable
         run: pyinstaller --noconfirm --clean --onefile --windowed --add-data "scripts;scripts" --name WhatsAppTransferCompanion app.py

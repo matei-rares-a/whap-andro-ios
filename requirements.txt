@@ -1,1 +1,2 @@
-# The application uses only Python standard-library modules.
+cryptography>=43,<52
+Pillow>=10.3,<13

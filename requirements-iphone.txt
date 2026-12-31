@@ -1,0 +1,2 @@
+# Optional: only for backing up and restoring the iPhone from this tool. GPL-3.0, run as a separate process.
+pymobiledevice3>=11.84,<12

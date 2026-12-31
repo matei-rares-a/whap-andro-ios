@@ -2,11 +2,17 @@
 
 This is a proposal, not a promise that every item will be implemented. Prioritize correctness, safety, and clear user guidance over feature count.
 
+## P0 — Conversion
+
+- [ ] Verify the whole conversion on real phones and record versions and results in `TESTING.md`.
+- [ ] Confirm that converted groups appear in WhatsApp on iOS.
+- [ ] Convert reply links and reactions.
+- [ ] Add video previews, mentions and entries in the Links tab.
+
 ## P0 — Reliability and release hygiene
 
 - [ ] Fix and verify PyInstaller one-file resource lookup for the bundled PowerShell installer.
 - [ ] Add automated tests for ADB output parsing and report privacy.
-- [ ] Add a static syntax check to CI.
 - [ ] Verify the Windows executable workflow and document how to obtain its artifact.
 - [ ] Review official WhatsApp eligibility requirements and refresh links/instructions when they change.
 
@@ -27,8 +33,7 @@ This is a proposal, not a promise that every item will be implemented. Prioritiz
 
 ## Out of scope
 
-- Direct chat/database extraction or conversion.
-- Direct writing into iPhone WhatsApp storage.
-- Automatic merging of chat histories.
+- Root, jailbreak or exploit-based access.
+- WhatsApp Business and backups without the user's key.
 - Bypassing WhatsApp verification or platform security.
 - Uploading private WhatsApp data to a server.

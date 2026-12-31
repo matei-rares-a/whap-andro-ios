@@ -1,0 +1,19 @@
+__pycache__/
+.pytest_cache/
+.venv/
+build/
+dist/
+*.spec
+
+# Private data and secrets must never be committed.
+.env*
+*.pem
+*.key
+credentials.json
+*.crypt*
+*.db
+*.sqlite*
+Manifest.plist
+contacts.json
+conversion-*/
+WhatsAppConversion/

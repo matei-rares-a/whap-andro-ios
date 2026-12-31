@@ -12,6 +12,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
+from converter.gui import ConverterTab
+
 APP_NAME = "WhatsApp Transfer Companion"
 WHATSAPP_PACKAGE = "com.whatsapp"
 WHATSAPP_HELP = "https://faq.whatsapp.com/686469079565350"
@@ -109,7 +111,7 @@ class TransferCompanion(tk.Tk):
     def __init__(self):
         super().__init__()
         self.title(APP_NAME)
-        self.geometry("900x760")
+        self.geometry("900x800")
         self.minsize(760, 650)
         self.configure(bg="#f4f6fa")
         self.adb_path = find_adb()
@@ -117,7 +119,16 @@ class TransferCompanion(tk.Tk):
         self.check_vars: list[tk.BooleanVar] = []
         self._style()
         self._build()
+        self.protocol("WM_DELETE_WINDOW", self.close)
         self.refresh_adb_status()
+
+    def close(self):
+        """Close the window, warning first while a conversion or restore is running."""
+        if self.converter_tab.busy and not messagebox.askyesno(
+                APP_NAME, "A step is still running. Stopping a restore can leave WhatsApp on the iPhone incomplete. Close anyway?",
+                icon="warning", default="no"):
+            return
+        self.destroy()
 
     def _style(self):
         style = ttk.Style(self)
@@ -145,25 +156,28 @@ class TransferCompanion(tk.Tk):
         header = ttk.Frame(outer)
         header.pack(fill="x", pady=(0, 16))
         ttk.Label(header, text="WhatsApp Transfer Companion", style="Title.TLabel").pack(anchor="w")
-        ttk.Label(header, text="Prepare and coordinate the official Android → iPhone migration safely.", style="Sub.TLabel").pack(anchor="w", pady=(4, 0))
+        ttk.Label(header, text="Move WhatsApp history from Android to iPhone: the official transfer, or an unofficial conversion.", style="Sub.TLabel").pack(anchor="w", pady=(4, 0))
 
         warning = tk.Frame(outer, bg="#fff4dc", padx=14, pady=10, highlightthickness=1, highlightbackground="#f0d79d")
         warning.pack(fill="x", pady=(0, 16))
         tk.Label(warning, text="IMPORTANT", bg="#fff4dc", fg="#875800", font=("Segoe UI", 9, "bold")).pack(anchor="w")
-        tk.Label(warning, text="The WhatsApp apps perform the actual transfer. This desktop app does not access chat databases. Existing WhatsApp history on the iPhone will be replaced; other iPhone data is not affected.", bg="#fff4dc", fg="#654a1a", font=("Segoe UI", 9), wraplength=800, justify="left").pack(anchor="w", pady=(3, 0))
+        tk.Label(warning, text="Try the official transfer first; it replaces the WhatsApp history on the iPhone. If it fails, the Convert chats tab adds the Android history to a copy of an iPhone backup. That route is unofficial and can fail: keep a full iPhone backup and do not touch the Android phone until you have checked the result.", bg="#fff4dc", fg="#654a1a", font=("Segoe UI", 9), wraplength=800, justify="left").pack(anchor="w", pady=(3, 0))
 
+        footer = ttk.Frame(outer)
+        footer.pack(side="bottom", fill="x", pady=(12, 0))
         self.notebook = ttk.Notebook(outer)
         self.notebook.pack(fill="both", expand=True)
         self.device_tab = ttk.Frame(self.notebook, padding=16)
         self.guide_tab = ttk.Frame(self.notebook, padding=16)
         self.notebook.add(self.device_tab, text="Device checks")
-        self.notebook.add(self.guide_tab, text="Transfer guide")
+        self.notebook.add(self.guide_tab, text="Official transfer")
+        self.converter_tab = ConverterTab(self.notebook, find_adb, self.install_adb)
+        self.notebook.add(self.converter_tab, text="Convert chats")
+        self.notebook.select(self.converter_tab)
         self._build_device_tab()
         self._build_guide_tab()
 
-        footer = ttk.Frame(outer)
-        footer.pack(fill="x", pady=(12, 0))
-        ttk.Label(footer, text="Privacy-first • Read-only ADB checks • No chat data collected", style="Sub.TLabel").pack(side="left")
+        ttk.Label(footer, text="Everything stays on this PC • Android is only read", style="Sub.TLabel").pack(side="left")
         ttk.Button(footer, text="Official WhatsApp instructions ↗", command=lambda: self.open_url(WHATSAPP_HELP)).pack(side="right")
 
     def _card(self, parent, title):
@@ -220,7 +234,7 @@ class TransferCompanion(tk.Tk):
         canvas.bind("<Configure>", lambda event: canvas.itemconfigure(canvas_window, width=event.width))
         steps = [
             ("1. Protect the source", "Confirm the Android WhatsApp account opens and contains the conversations and media you need. Do not uninstall WhatsApp, clear its data, or reset Android."),
-            ("2. Understand the replacement", "The iPhone's current WhatsApp history will be replaced. Histories cannot be merged. Save anything important from the iPhone WhatsApp account before proceeding."),
+            ("2. Understand the replacement", "The iPhone's current WhatsApp history will be replaced. This route cannot merge histories. Save anything important from the iPhone WhatsApp account before proceeding."),
             ("3. Prepare both phones", "Update WhatsApp, charge both phones, keep them nearby and on a stable Wi-Fi connection. Use the same phone number. Follow the latest WhatsApp eligibility requirements."),
             ("4. Prepare WhatsApp on iPhone", "If WhatsApp is already registered on iPhone, uninstall and reinstall it. Do not verify/register the number yet. This does not require erasing or factory-resetting the iPhone."),
             ("5. Start transfer on Android", "Open WhatsApp → Settings → Chats → Transfer chats → Start (menu wording may vary by version). Follow the prompts."),
@@ -296,7 +310,7 @@ class TransferCompanion(tk.Tk):
             return
         try:
             subprocess.Popen(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(script)])
-            messagebox.showinfo("Platform Tools installer", "A PowerShell window has opened. When installation finishes, click Refresh.")
+            messagebox.showinfo("Platform Tools installer", "A PowerShell window has opened. When it finishes, continue here.")
         except Exception as exc:
             messagebox.showerror("Could not start installer", str(exc))
 
@@ -311,9 +325,8 @@ class TransferCompanion(tk.Tk):
                 for index, var in enumerate(self.check_vars)
             ],
             "limitations": [
-                "The actual transfer is performed by WhatsApp on the phones.",
-                "Android and iPhone WhatsApp histories cannot be merged by this tool.",
-                "The tool does not read or modify WhatsApp databases.",
+                "The official transfer is performed by WhatsApp on the phones.",
+                "The Convert chats tab is unofficial and is not covered by this report.",
             ],
         }
         data["device_checks"]["connected"] = bool(self.report.connected)

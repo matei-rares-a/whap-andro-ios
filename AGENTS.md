@@ -4,16 +4,20 @@ These instructions apply to the entire repository.
 
 ## Mission
 
-Maintain a Windows desktop companion that helps a user prepare for and coordinate the **official WhatsApp Android-to-iPhone migration**. The phones and WhatsApp apps perform the actual migration. This project is not a WhatsApp database converter or an unofficial migration engine.
+Do everything reasonably possible to help a user move their own WhatsApp history from Android to iPhone:
+
+- guide them through the **official WhatsApp transfer**, which is always the first choice;
+- when that fails, **convert** the Android backup and merge it into a copy of an iPhone backup (see ADR-005).
 
 ## Non-negotiable product constraints
 
-1. Never claim that this desktop app transfers, imports, merges, decrypts, backs up, or injects WhatsApp chats.
-2. Never read, parse, copy, decrypt, upload, or modify WhatsApp private databases, keys, message stores, or media.
-3. Never attempt to write into the iOS WhatsApp sandbox or bypass iOS security.
-4. Never present unsupported database manipulation, jailbreak-only approaches, or third-party migration utilities as part of this app.
-5. Be explicit that existing iPhone WhatsApp history is replaced by the official transfer flow and histories cannot be merged. Other iPhone data is outside the WhatsApp transfer.
-6. Do not instruct users to erase/reset the iPhone unless current official WhatsApp instructions specifically require it. The intended route here is the WhatsApp in-app transfer route.
+1. Always describe the conversion as unofficial, and never claim it works on real phones beyond what `docs/TESTING.md` records as verified.
+2. Work only on the user's own data, opened with their own backup key and password. Never bypass, guess or extract a key.
+3. Never modify source backups. Write to new folders and always produce an undo copy.
+4. Keep everything local. Never upload chats, media, contacts, keys or passwords. Never log or save secrets, and never pass them on a command line.
+5. Do not require root, a jailbreak or a phone reset. Restoring needs explicit confirmation in the UI and CLI.
+   State clearly that the official transfer replaces the iPhone's WhatsApp history, while the conversion keeps and extends it.
+6. Do not instruct users to erase/reset the iPhone unless current official WhatsApp instructions specifically require it.
 7. Do not retire, wipe, or uninstall the Android source until the user has verified the imported history and media on iPhone.
 8. Keep diagnostics privacy-conscious. Never export device serial numbers, phone numbers, account identifiers, chats, contacts, message content, or media.
 
@@ -22,7 +26,8 @@ Maintain a Windows desktop companion that helps a user prepare for and coordinat
 - Keep the app compatible with Windows 10/11 and Python 3.10+ unless a documented decision changes this.
 - Prefer Python standard library. Any new dependency must have a clear need, be pinned or bounded appropriately, and be documented in requirements files.
 - Keep ADB optional. The guide and checklist must still work when ADB is unavailable.
-- ADB operations must remain read-only. Do not add `adb pull`, `backup`, `install`, `uninstall`, `push`, or shell commands that modify device state.
+- ADB must only read from the phone. `adb pull` is allowed for WhatsApp's backup and media. Do not add `backup`, `install`, `uninstall`, `push`, or shell commands that modify device state.
+- Keep GPL code out of this MIT repository. pymobiledevice3 stays an optional, separate process and is not bundled.
 - Never put secrets, personal data, or user-specific paths into source control.
 - Preserve clear error messages and avoid silently swallowing failures.
 - UI actions must not claim success until the operation has actually succeeded.
@@ -47,4 +52,4 @@ A change is not complete merely because code was written. It is complete only wh
 - relevant tests/checks pass, or unrun checks are clearly identified;
 - user-facing documentation is accurate;
 - agent-facing documentation is updated if architecture or decisions changed;
-- no unsupported transfer capability is implied.
+- no unverified transfer capability is presented as verified.
